@@ -1,0 +1,23 @@
+[project]
+name = "test-writer-agent"
+version = "0.1.0"
+description = "AI agent that autonomously writes, runs, and fixes pytest tests using Claude Agent SDK"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "claude-agent-sdk>=0.1.0",
+    "anthropic>=0.18.0",
+    "python-dotenv>=1.0.0",
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "rich>=13.0.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "loguru>=0.7.0",
+]
+
+[dependency-groups]
+dev = []
+
+[project.scripts]
+agent = "main:main"

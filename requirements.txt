@@ -1,0 +1,9 @@
+claude-agent-sdk
+anthropic
+python-dotenv
+pytest
+pytest-cov
+rich
+pydantic
+pydantic-settings
+loguru
