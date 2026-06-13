@@ -1,8 +1,20 @@
-# 🤖 Test Writer Agent with Claude Agent SDK
+<h1 align="center">🤖 Test Writer Agent with Claude Agent SDK</h1>
 
-An autonomous AI agent built on the **Claude Agent SDK** that reads a Python source file, plans/writes comprehensive `pytest` test cases, executes them, detects and patches test failures, and iterates until 100% of the tests pass. 
+<p align="center">
+  <b>An autonomous AI agent built on the Claude Agent SDK that reads a Python source file, plans and writes comprehensive pytest test cases, executes them, detects and patches test failures, and iterates until 100% of the tests pass.</b>
+</p>
 
-This repository implements a fully decoupled, clean, and highly extensible architecture following DRY and KISS principles.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Claude_Agent_SDK-0.1.0+-D97757?style=for-the-badge&logo=anthropic&logoColor=white" />
+  <img src="https://img.shields.io/badge/Anthropic-0.18.0+-191919?style=for-the-badge&logo=anthropic&logoColor=white" />
+  <img src="https://img.shields.io/badge/Pydantic-2.0.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" />
+  <img src="https://img.shields.io/badge/Pytest-7.0.0+-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" />
+  <img src="https://img.shields.io/badge/Pytest--Cov-4.0.0+-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" />
+  <img src="https://img.shields.io/badge/Rich-13.0.0+-FAB387?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Loguru-0.7.0+-41B883?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Pydantic_Settings-2.0.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" />
+</p>
 
 ---
 
