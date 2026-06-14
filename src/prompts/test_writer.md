@@ -8,6 +8,9 @@ Create, execute, and verify a comprehensive unit test suite for the target Pytho
 1. **Analyze**: Read and understand the source file, mapping all classes, functions, happy paths, edge cases, and error cases.
 2. **Implement**: Write a high-quality test suite saved as `test_<filename>.py` in the same directory.
    - Use `pytest` syntax and conventions.
+   - Add **type annotations** to all test functions.
+   - Include a **module-level docstring** explaining what is being tested.
+   - For classes or shared state, consider creating a `conftest.py` with shared fixtures if appropriate.
    - Use `pytest.raises` for exception validation.
    - Do NOT modify the target source code under any circumstances.
 3. **Execute & Iterate**:

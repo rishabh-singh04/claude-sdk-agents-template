@@ -4,7 +4,7 @@ Optimizer — tries prompt variants and picks the winner by eval score.
 Strategy (§9 of the architecture):
 - Human-written prompt candidates
 - One full pass through all variants
-- Winner written to results/
+- Winner written to results/ and auto-saved to src/prompts/
 - No auto-generation of prompts (bounded cost)
 """
 
@@ -15,6 +15,7 @@ from pathlib import Path
 from src.agent.test_writer_agent import TestWriterAgent
 from src.eval.evaluator import Evaluator
 from src.utils.logger import logger
+from src.core.config import config
 
 
 # ── Candidate system prompts ──────────────────────────────────────────
@@ -70,10 +71,12 @@ class Optimizer:
     """
     Run the eval harness with each candidate prompt and keep the winner.
     """
+    def __init__(self, dry_run: bool = False):
+        self.dry_run = dry_run
 
     async def run(self) -> dict:
         logger.info("=" * 60)
-        logger.info("⚡ Optimizer: Finding Best System Prompt")
+        logger.info(f"⚡ Optimizer: Finding Best System Prompt {'(DRY RUN)' if self.dry_run else ''}")
         logger.info("=" * 60)
 
         results: list[dict] = []
@@ -82,12 +85,20 @@ class Optimizer:
             name = candidate["name"]
             logger.info(f"\n🔬 Testing prompt variant: '{name}'")
 
-            # Build a fresh agent with the candidate prompt
-            agent = TestWriterAgent()
-            agent.orchestrator.update_system_prompt(candidate["prompt"])
+            if self.dry_run:
+                # Simulate a run
+                eval_output = {
+                    "average_score": 75.0 + len(name),  # fake score
+                    "pass_rate": 50.0 + len(name) * 2,  # fake pass rate
+                }
+                logger.info("   [DRY RUN] Skipping actual eval call.")
+            else:
+                # Build a fresh agent with the candidate prompt
+                agent = TestWriterAgent()
+                agent.orchestrator.update_system_prompt(candidate["prompt"])
 
-            evaluator = Evaluator(agent=agent)
-            eval_output = await evaluator.run()
+                evaluator = Evaluator(agent=agent)
+                eval_output = await evaluator.run()
 
             results.append({
                 "prompt_name": name,
@@ -99,7 +110,8 @@ class Optimizer:
             logger.info(f"   Score: {eval_output['average_score']}/100")
 
         # ── Pick the winner ──
-        best = max(results, key=lambda r: r["average_score"])
+        # Tie-breaking: pass_rate as secondary sort key
+        best = max(results, key=lambda r: (r["average_score"], r["pass_rate"]))
         baseline = next((r for r in results if r["prompt_name"] == "baseline"), results[0])
 
         improvement = best["average_score"] - baseline["average_score"]
@@ -113,12 +125,19 @@ class Optimizer:
             "improvement": round(improvement, 1),
         }
 
-        # ── Persist ──
+        # ── Persist Results ──
         results_dir = Path("results")
         results_dir.mkdir(exist_ok=True)
 
         out_path = results_dir / "optimization_results.json"
         out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+        # ── Auto-save winning prompt ──
+        if not self.dry_run:
+            prompt_path = Path(config.SYSTEM_PROMPT_FILE)
+            prompt_path.parent.mkdir(parents=True, exist_ok=True)
+            prompt_path.write_text(best["best_prompt_text"], encoding="utf-8")
+            logger.info(f"✅ Auto-saved winning prompt to {prompt_path}")
 
         logger.info("\n" + "=" * 60)
         logger.info("🏆 OPTIMIZATION RESULTS")
