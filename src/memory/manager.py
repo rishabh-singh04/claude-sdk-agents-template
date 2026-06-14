@@ -1,8 +1,11 @@
 from typing import Any, Optional
 from src.memory.working import WorkingMemory
 from src.memory.session import SessionMemory
-from src.memory.cache import ToolResultCache
+from src.memory.cache import ToolResultCache, _make_cache_key
 from src.core.config import config
+
+# Actual tool names used in the registry (must match tool.name properties)
+_BASH_TOOL_NAMES = {"run_bash", "run_bash_tool"}
 
 class MemoryManager:
     def __init__(self):
@@ -32,19 +35,30 @@ class MemoryManager:
     def store_session_fact(self, fact_string: str):
         self.session.add_fact(fact_string)
 
-    def store_tool_result(self, tool_name: str, raw_result: str):
-        # Determine TTL based on tool type
+    def store_tool_result(self, tool_name: str, raw_result: str, args: Any = None):
+        """Cache a tool result with a key derived from both tool name and args."""
+        # Determine TTL based on actual tool name (aligned with registry names)
         ttl = config.TOOL_CACHE_TTL_FILE
-        if "bash" in tool_name or "pytest" in raw_result:
+        if tool_name in _BASH_TOOL_NAMES or "pytest" in raw_result:
             ttl = config.TOOL_CACHE_TTL_BASH
-        
-        self.cache.set(tool_name, raw_result, ttl)
 
-    def get_cached_tool_result(self, tool_name: str) -> Optional[str]:
-        return self.cache.get(tool_name)
+        key = _make_cache_key(tool_name, args)
+        self.cache.set(key, raw_result, ttl)
+
+    def get_cached_tool_result(self, tool_name: str, args: Any = None) -> Optional[str]:
+        key = _make_cache_key(tool_name, args)
+        return self.cache.get(key)
 
     def clear_task(self):
         self.working.clear()
+
+    def get_stats(self) -> dict:
+        """Aggregate stats for debugging: cache, working memory, session memory."""
+        return {
+            "cache": self.cache.stats(),
+            "working_memory_keys": list(self.working._store.keys()) if hasattr(self.working, "_store") else [],
+            "session_facts_count": len(self.session._facts),
+        }
 
 # Global memory manager instance
 memory_manager = MemoryManager()
