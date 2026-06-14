@@ -1,3 +1,4 @@
+import os
 import sys
 from loguru import logger
 
@@ -11,10 +12,12 @@ except AttributeError:
 
 logger.remove()
 
+log_level = os.environ.get("LOG_LEVEL", "INFO").upper()
+
 logger.add(
     sys.stdout,
-    level="INFO",
+    level=log_level,
     format="<green>{time:HH:mm:ss}</green> | "
            "<level>{level}</level> | "
            "{message}"
-)
+)
